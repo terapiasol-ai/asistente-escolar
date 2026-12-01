@@ -216,4 +216,556 @@
                 <button onclick="enviarMensajeSol()" style="background:var(--gold);border:none;color:#000;border-radius:50%;width:34px;height:34px;cursor:pointer;font-weight:bold;">➤</button>
             </div>
         </div>
-    </div>
+    </div><script>
+// ============================================================
+// PARTE 3: CONFIGURACIÓN, AULA EN VIVO, VOZ Y LIBRETA
+// ============================================================
+const API_CHAT_URL = "https://TU-SERVICIO-EN-RENDER.onrender.com/chat"; // <-- REEMPLAZAR CON TU URL DE RENDER
+
+let salaActual = "profesor";
+let audioClaseActivo = true;
+let manosLibresActivo = false;
+let audioSolActivo = true;
+let grabandoClase = false;
+let grabandoSol = false;
+let recClase = null;
+let recSol = null;
+let timerInterval = null;
+let segundosRestantes = 20 * 60;
+let timerCorriendo = false;
+let historialClase = [];
+let historialSol = [];
+
+function escapeHtml(txt) {
+    const div = document.createElement("div");
+    div.textContent = txt || "";
+    return div.innerHTML;
+}
+
+// --- NAVEGACIÓN PRINCIPAL ---
+function mostrarSeccion(sec) {
+    const aula = document.getElementById("seccion-aula");
+    const inicio = document.getElementById("seccion-inicio");
+    const btnAula = document.getElementById("btnTabAula");
+    const btnInicio = document.getElementById("btnTabInicio");
+    if (sec === "aula") {
+        aula.style.display = "block";
+        inicio.style.display = "none";
+        btnAula.classList.add("active");
+        btnInicio.classList.remove("active");
+    } else {
+        aula.style.display = "none";
+        inicio.style.display = "block";
+        btnAula.classList.remove("active");
+        btnInicio.classList.add("active");
+    }
+}
+
+// --- PERFIL Y PAÍS ---
+function guardarPerfilEscolar() {
+    const perfil = {
+        alumno: document.getElementById("inAlumno").value.trim(),
+        pais: document.getElementById("selectPais").value,
+        voz: document.getElementById("selectVozEscolar").value
+    };
+    localStorage.setItem("aurion_escolar_perfil", JSON.stringify(perfil));
+}
+
+function cambiarPais() {
+    guardarPerfilEscolar();
+    const pais = document.getElementById("selectPais").value;
+    agregarMensajeProfe(`🌎 Currículo actualizado a <strong>${escapeHtml(pais)}</strong>. Seguimos con tu materia.`, "Sistema");
+}
+
+function cargarPerfilEscolar() {
+    try {
+        const p = JSON.parse(localStorage.getItem("aurion_escolar_perfil") || "{}");
+        if (p.alumno) document.getElementById("inAlumno").value = p.alumno;
+        if (p.pais) document.getElementById("selectPais").value = p.pais;
+        if (p.voz) document.getElementById("selectVozEscolar").value = p.voz;
+    } catch (e) {}
+}
+
+// --- CAMBIO DE SALA ---
+function cambiarSala(sala, emoji, nombre, bienvenida) {
+    salaActual = sala;
+    document.getElementById("profesorEmoji").textContent = emoji;
+    document.getElementById("profesorNombre").textContent = nombre;
+    document.querySelectorAll(".btn-sala").forEach(b => b.classList.remove("active"));
+    const btnActivo = document.getElementById("btn-" + sala);
+    if (btnActivo) btnActivo.classList.add("active");
+
+    historialClase = [];
+    const area = document.getElementById("chatClaseArea");
+    area.innerHTML = "";
+    agregarMensajeProfe(escapeHtml(bienvenida), nombre);
+    if (audioClaseActivo) hablarTexto(bienvenida, sala === "ingles" ? "en-US" : "es-CL");
+}
+
+// --- CHAT DEL AULA ---
+function agregarMensajeAlumno(texto) {
+    const area = document.getElementById("chatClaseArea");
+    const div = document.createElement("div");
+    div.className = "msg-alumno";
+    div.textContent = texto;
+    area.appendChild(div);
+    area.scrollTop = area.scrollHeight;
+}
+
+function agregarMensajeProfe(htmlTexto, etiqueta = "Tutor") {
+    const area = document.getElementById("chatClaseArea");
+    const div = document.createElement("div");
+    div.className = "msg-profe";
+    div.innerHTML = `<div class="ia-tag">${escapeHtml(etiqueta)}</div><div>${htmlTexto}</div>`;
+    area.appendChild(div);
+    area.scrollTop = area.scrollHeight;
+}
+
+async function enviarMensajeClase(textoForzado = null) {
+    const input = document.getElementById("inputClase");
+    const texto = (textoForzado !== null ? textoForzado : input.value).trim();
+    if (!texto) return;
+    if (textoForzado === null) input.value = "";
+
+    agregarMensajeAlumno(texto);
+    historialClase.push({ role: "user", content: texto });
+
+    const estado = document.getElementById("estadoLeoEscolar");
+    estado.textContent = "🟡 Pensando respuesta breve...";
+
+    const alumno = document.getElementById("inAlumno").value.trim() || "Alumno";
+    const pais = document.getElementById("selectPais").value;
+    const nombreProfe = document.getElementById("profesorNombre").textContent;
+
+    const instruccionBreve = `[Contexto: Alumno=${alumno}, País=${pais}, Sala=${salaActual}, Método=20x3. Responde corto, claro, práctico, máximo 3-4 frases.]`;
+
+    try {
+        const res = await fetch(API_CHAT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                message: `${instruccionBreve}\n${texto}`,
+                sala: salaActual,
+                pais: pais,
+                alumno: alumno,
+                history: historialClase.slice(-8)
+            })
+        });
+
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const respuesta = data.reply || data.response || data.respuesta || data.message || "Listo, cuéntame qué parte quieres repasar.";
+
+        historialClase.push({ role: "assistant", content: respuesta });
+        agregarMensajeProfe(escapeHtml(respuesta).replace(/\n/g, "<br>"), nombreProfe);
+        estado.textContent = "🟢 Conectado";
+
+        if (audioClaseActivo) {
+            hablarTexto(respuesta, salaActual === "ingles" ? "en-US" : "es-CL", () => {
+                if (manosLibresActivo && !grabandoClase) toggleMicClase();
+            });
+        } else if (manosLibresActivo && !grabandoClase) {
+            toggleMicClase();
+        }
+    } catch (err) {
+        estado.textContent = "🔴 Revisa conexión Render";
+        agregarMensajeProfe("⚠️ No pude conectar con el servidor en Render. Verifica <code>API_CHAT_URL</code> o que el servicio esté activo.", "Conexión");
+    }
+}
+
+// --- TEMPORIZADOR MÉTODO 20x3 ---
+function toggleTimer20() {
+    const btn = document.getElementById("btnTimer20");
+    if (timerCorriendo) {
+        clearInterval(timerInterval);
+        timerCorriendo = false;
+        btn.classList.remove("activo");
+        return;
+    }
+    timerCorriendo = true;
+    btn.classList.add("activo");
+    timerInterval = setInterval(() => {
+        if (segundosRestantes <= 0) {
+            clearInterval(timerInterval);
+            timerCorriendo = false;
+            segundosRestantes = 20 * 60;
+            btn.textContent = "⏱️ 20:00";
+            btn.classList.remove("activo");
+            agregarMensajeProfe("🎉 ¡Bloque de 20 minutos completado! Buen trabajo. Toca descansar y felicitar al estudiante.", "Método 20x3");
+            if (audioClaseActivo) hablarTexto("¡Bloque de veinte minutos completado! Muy buen trabajo.");
+            return;
+        }
+        segundosRestantes--;
+        const m = String(Math.floor(segundosRestantes / 60)).padStart(2, "0");
+        const s = String(segundosRestantes % 60).padStart(2, "0");
+        btn.textContent = `⏱️ ${m}:${s}`;
+    }, 1000);
+}
+
+// --- VOZ Y MICRÓFONO DEL AULA ---
+function toggleAudioClase() {
+    audioClaseActivo = !audioClaseActivo;
+    const btn = document.getElementById("btnAudioClase");
+    btn.textContent = audioClaseActivo ? "🔊 Voz" : "🔇 Mute";
+    btn.classList.toggle("activo", audioClaseActivo);
+    if (!audioClaseActivo && "speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+function toggleManosLibresClase() {
+    manosLibresActivo = !manosLibresActivo;
+    const btn = document.getElementById("btnManosClase");
+    btn.classList.toggle("activo", manosLibresActivo);
+    if (manosLibresActivo && !grabandoClase) toggleMicClase();
+}
+
+function hablarTexto(texto, lang = "es-CL", onEndCallback = null) {
+    if (!("speechSynthesis" in window)) {
+        if (onEndCallback) onEndCallback();
+        return;
+    }
+    window.speechSynthesis.cancel();
+    const limpio = texto.replace(/[*#_`<>]/g, "").trim();
+    const utter = new SpeechSynthesisUtterance(limpio);
+    utter.lang = lang;
+    utter.rate = 1.02;
+
+    const voces = window.speechSynthesis.getVoices();
+    const pref = document.getElementById("selectVozEscolar")?.value || "femenino";
+    if (lang.startsWith("es") && voces.length) {
+        const vocesEs = voces.filter(v => v.lang.toLowerCase().startsWith("es"));
+        let elegida = null;
+        if (pref === "femenino") {
+            elegida = vocesEs.find(v => /paloma|catalina|helena|sabina|paulina|monica|sofia|female/i.test(v.name)) || vocesEs[0];
+        } else {
+            elegida = vocesEs.find(v => /alonso|lorenzo|pablo|jorge|raul|diego|male/i.test(v.name)) || vocesEs[0];
+        }
+        if (elegida) utter.voice = elegida;
+    }
+    utter.onend = () => { if (onEndCallback) onEndCallback(); };
+    window.speechSynthesis.speak(utter);
+}
+
+function toggleMicClase() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const btn = document.getElementById("micBtnClase");
+    if (!SpeechRec) {
+        alert("Tu navegador no soporta dictado por voz. Prueba con Chrome o Edge.");
+        return;
+    }
+    if (grabandoClase && recClase) {
+        recClase.stop();
+        return;
+    }
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    recClase = new SpeechRec();
+    recClase.lang = salaActual === "ingles" ? "en-US" : "es-CL";
+    recClase.interimResults = false;
+    recClase.onstart = () => {
+        grabandoClase = true;
+        btn.classList.add("recording");
+        btn.innerHTML = "<span>⏹️ Escuchando...</span>";
+    };
+    recClase.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById("inputClase").value = transcript;
+        enviarMensajeClase(transcript);
+    };
+    recClase.onerror = () => {
+        grabandoClase = false;
+        btn.classList.remove("recording");
+        btn.innerHTML = "<span>🎙️ Hablar</span>";
+    };
+    recClase.onend = () => {
+        grabandoClase = false;
+        btn.classList.remove("recording");
+        btn.innerHTML = "<span>🎙️ Hablar</span>";
+    };
+    recClase.start();
+}
+
+// --- LIBRETA DE NOTAS Y HÁBITOS ---
+function obtenerNotasGuardadas() {
+    try { return JSON.parse(localStorage.getItem("aurion_escolar_notas") || "[]"); }
+    catch (e) { return []; }
+}
+
+function renderizarNotas() {
+    const cont = document.getElementById("listaNotasEscolar");
+    const notas = obtenerNotasGuardadas();
+    if (!notas.length) {
+        cont.innerHTML = '<div style="font-size:0.8rem;color:#94A3B8;margin-top:6px;">Sin notas registradas todavía.</div>';
+        return;
+    }
+    cont.innerHTML = notas.map((n, idx) => `
+        <div class="nota-item">
+            <span><strong>${escapeHtml(n.materia)}</strong>: ${escapeHtml(n.valor)}</span>
+            <button onclick="eliminarNota(${idx})" style="background:none;border:none;color:#F87171;cursor:pointer;font-weight:bold;">✕</button>
+        </div>
+    `).join("");
+}
+
+function guardarNotaEscolar() {
+    const mat = document.getElementById("inMateriaNota").value.trim();
+    const val = document.getElementById("inValorNota").value.trim();
+    if (!mat || !val) return;
+    const notas = obtenerNotasGuardadas();
+    notas.push({ materia: mat, valor: val });
+    localStorage.setItem("aurion_escolar_notas", JSON.stringify(notas));
+    document.getElementById("inMateriaNota").value = "";
+    document.getElementById("inValorNota").value = "";
+    renderizarNotas();
+}
+
+function eliminarNota(idx) {
+    const notas = obtenerNotasGuardadas();
+    notas.splice(idx, 1);
+    localStorage.setItem("aurion_escolar_notas", JSON.stringify(notas));
+    renderizarNotas();
+}
+
+function guardarHabitos() {
+    const habs = [1, 2, 3, 4].map(i => document.getElementById("hab" + i).checked);
+    localStorage.setItem("aurion_escolar_habitos", JSON.stringify(habs));
+}
+
+function cargarHabitos() {
+    try {
+        const habs = JSON.parse(localStorage.getItem("aurion_escolar_habitos") || "[]");
+        [1, 2, 3, 4].forEach((i, idx) => {
+            if (typeof habs[idx] === "boolean") document.getElementById("hab" + i).checked = habs[idx];
+        });
+    } catch (e) {}
+}
+
+function revisarMisNotasConAstor() {
+    const notas = obtenerNotasGuardadas();
+    const resumenNotas = notas.length
+        ? notas.map(n => `${n.materia}: ${n.valor}`).join(", ")
+        : "Aún no tengo notas anotadas";
+    const habs = [
+        document.getElementById("hab1").checked ? "Mochila lista" : null,
+        document.getElementById("hab2").checked ? "Circulares revisadas" : null,
+        document.getElementById("hab3").checked ? "Mesa limpia" : null,
+        document.getElementById("hab4").checked ? "Audio grabado" : null
+    ].filter(Boolean).join(", ") || "Ninguno marcado hoy";
+
+    enviarMensajeClase(`Revisa mis notas (${resumenNotas}) y mis hábitos de hoy (${habs}). Dame un plan corto 20x3 de prioridad.`);
+}
+    </script><script>
+// ============================================================
+// PARTE 4: STENCILS, BILLETES, WIDGET SOL-IA E INICIO
+// ============================================================
+
+// --- 1. STENCILS DE CALIGRAFÍA EN CURSIVA (2 MODELOS) ---
+function abrirPlantillasCaligrafia() {
+    const win = window.open("", "_blank");
+    if (!win) { alert("Permite las ventanas emergentes para abrir los Stencils."); return; }
+    win.document.write(`<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>AURION | Stencils de Caligrafía en Cursiva</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  body { font-family:'Poppins',sans-serif; margin:20px; color:#111; }
+  .no-print { background:#111722; color:#F6E7B0; padding:12px 16px; border-radius:10px; display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+  .btn-print { background:#D4AF37; color:#0A0E14; border:none; padding:8px 18px; border-radius:20px; font-weight:700; cursor:pointer; }
+  .hoja { border:2px solid #222; padding:24px; margin-bottom:28px; page-break-after:always; }
+  h2 { margin:0 0 4px; font-size:1.15rem; }
+  .sub { font-size:0.85rem; color:#444; margin-bottom:16px; }
+  .riel { border-top:1px solid #999; border-bottom:1px solid #999; height:52px; margin:14px 0; position:relative; display:flex; align-items:center; padding-left:10px; background:linear-gradient(to bottom, transparent 32%, #cbd5e1 33%, transparent 34%, transparent 66%, #cbd5e1 67%, transparent 68%); }
+  .trazo { font-family:'Great Vibes',cursive; font-size:2.3rem; color:#cbd5e1; letter-spacing:8px; user-select:none; }
+  .trazo-fuerte { color:#94a3b8; }
+  @media print { .no-print { display:none; } .hoja { border:none; margin:0; padding:10px; } }
+</style>
+</head>
+<body>
+  <div class="no-print">
+    <span><strong>AURION Escolaridad</strong> • 2 Modelos de Caligrafía en Cursiva</span>
+    <button class="btn-print" onclick="window.print()">🖨️ Imprimir Plantillas</button>
+  </div>
+
+  <div class="hoja">
+    <h2>Modelo 1: Trazos Base, Bucles y Vocales Ligadas</h2>
+    <div class="sub">«No es la mano la que escribe, es el cerebro». Sigue la línea punteada con calma y sin levantar el lápiz.</div>
+    <div class="riel"><span class="trazo trazo-fuerte">l l l l l l l l l l l l l l l</span></div>
+    <div class="riel"><span class="trazo">e e e e e e e e e e e e e e e</span></div>
+    <div class="riel"><span class="trazo trazo-fuerte">a e i o u &nbsp;&nbsp; a e i o u</span></div>
+    <div class="riel"><span class="trazo">la le li lo lu &nbsp;&nbsp; ma me mi mo mu</span></div>
+    <div class="riel"><span class="trazo">pa pe pi po pu &nbsp;&nbsp; sa se si so su</span></div>
+    <div class="riel"><span class="trazo"></span></div>
+  </div>
+
+  <div class="hoja">
+    <h2>Modelo 2: Abecedario Cursivo y Frase Guía</h2>
+    <div class="sub">Repasa primero las letras suaves y luego escribe la línea final de forma autónoma.</div>
+    <div class="riel"><span class="trazo trazo-fuerte">A a &nbsp; B b &nbsp; C c &nbsp; D d &nbsp; E e &nbsp; F f &nbsp; G g</span></div>
+    <div class="riel"><span class="trazo">H h &nbsp; I i &nbsp; J j &nbsp; K k &nbsp; L l &nbsp; M m &nbsp; N n</span></div>
+    <div class="riel"><span class="trazo trazo-fuerte">Ñ ñ &nbsp; O o &nbsp; P p &nbsp; Q q &nbsp; R r &nbsp; S s &nbsp; T t</span></div>
+    <div class="riel"><span class="trazo">U u &nbsp; V v &nbsp; W w &nbsp; X x &nbsp; Y y &nbsp; Z z</span></div>
+    <div class="riel"><span class="trazo trazo-fuerte">No es la mano la que escribe, es el cerebro</span></div>
+    <div class="riel"><span class="trazo"></span></div>
+  </div>
+</body>
+</html>`);
+    win.document.close();
+}
+
+// --- 2. BILLETES DE PRÁCTICA CON GUÍA DÚPLEX ---
+function abrirBilletesConGuia() {
+    const win = window.open("", "_blank");
+    if (!win) { alert("Permite las ventanas emergentes para abrir los Billetes."); return; }
+    const denoms = [
+        { val: "$1.000", bg: "#DCFCE7", bd: "#16A34A", titulo: "MIL PESOS • AHORRO" },
+        { val: "$2.000", bg: "#F3E8FF", bd: "#9333EA", titulo: "DOS MIL PESOS • INVERSIÓN" },
+        { val: "$5.000", bg: "#FEE2E2", bd: "#DC2626", titulo: "CINCO MIL PESOS • COMERCIO" },
+        { val: "$10.000", bg: "#DBEAFE", bd: "#2563EB", titulo: "DIEZ MIL PESOS • CAPITAL" },
+        { val: "$20.000", bg: "#FEF3C7", bd: "#D97706", titulo: "VEINTE MIL PESOS • EMPRESA" }
+    ];
+    const frentes = denoms.map(d => `
+      <div class="billete" style="background:${d.bg};border-color:${d.bd};">
+        <div class="top"><span>AURION EDUCATIVO</span><strong>${d.val}</strong></div>
+        <div class="centro">${d.titulo}</div>
+        <div class="pie">MATERIAL DIDÁCTICO • SIN VALOR LEGAL</div>
+      </div>`).join("");
+    const reversos = denoms.map(d => `
+      <div class="billete reverso" style="border-color:${d.bd};">
+        <div class="top"><span>MÉTODO FINANCIERO LEO</span><strong>${d.val}</strong></div>
+        <div class="centro">Ahorra • Invierte • Presupuesta</div>
+        <div class="pie">REVERSO EDUCATIVO • RECORTAR POR EL BORDE</div>
+      </div>`).join("");
+
+    win.document.write(`<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>AURION | Billetes de Práctica (Frente y Reverso)</title>
+<style>
+  body { font-family:Arial,sans-serif; margin:18px; color:#111; }
+  .no-print { background:#111722; color:#F6E7B0; padding:12px 16px; border-radius:10px; display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .btn-print { background:#D4AF37; color:#0A0E14; border:none; padding:8px 18px; border-radius:20px; font-weight:700; cursor:pointer; }
+  .guia { background:#F8FAFC; border:1px dashed #64748B; padding:10px 14px; border-radius:8px; font-size:0.85rem; margin-bottom:14px; }
+  .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+  .billete { border:3px solid #333; border-radius:10px; padding:14px; height:125px; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box; }
+  .reverso { background:#F1F5F9; }
+  .top { display:flex; justify-content:space-between; font-size:0.85rem; }
+  .top strong { font-size:1.25rem; }
+  .centro { text-align:center; font-weight:700; font-size:0.95rem; letter-spacing:0.5px; }
+  .pie { text-align:center; font-size:0.68rem; color:#475569; }
+  .salto { page-break-before:always; margin-top:20px; }
+  @media print { .no-print { display:none; } }
+</style>
+</head>
+<body>
+  <div class="no-print">
+    <span><strong>AURION Finanzas</strong> • Billetes Didácticos (Todas las Denominaciones)</span>
+    <button class="btn-print" onclick="window.print()">🖨️ Imprimir Frente y Reverso</button>
+  </div>
+  <div class="guia">
+    <strong>📌 Guía para imprimir por ambos lados:</strong> En tu impresora selecciona <em>"Imprimir a doble cara (voltear por el borde largo)"</em>. Si imprimes en hojas simples, imprime primero la Hoja 1 (Frente), da vuelta la hoja en la bandeja e imprime la Hoja 2 (Reverso).
+  </div>
+  <h3>Hoja 1: Frente</h3>
+  <div class="grid">${frentes}</div>
+  <div class="salto">
+    <h3>Hoja 2: Reverso</h3>
+    <div class="grid">${reversos}</div>
+  </div>
+</body>
+</html>`);
+    win.document.close();
+}
+
+// --- 3. WIDGET SOL-IA (ADMISIONES & FAMILIAS) ---
+function toggleSolChat() {
+    const win = document.getElementById("sol-chat-window");
+    win.style.display = (win.style.display === "flex") ? "none" : "flex";
+}
+
+function toggleVoiceAudioSol() {
+    audioSolActivo = !audioSolActivo;
+    document.getElementById("solVoiceToggle").textContent = audioSolActivo ? "🔊" : "🔇";
+    if (!audioSolActivo && "speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+function toggleDictadoSol() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const btn = document.getElementById("solMicBtn");
+    if (!SpeechRec) { alert("Tu navegador no soporta dictado por voz."); return; }
+    if (grabandoSol && recSol) { recSol.stop(); return; }
+    recSol = new SpeechRec();
+    recSol.lang = "es-CL";
+    recSol.onstart = () => { grabandoSol = true; btn.textContent = "⏹️"; };
+    recSol.onresult = (e) => {
+        const txt = e.results[0][0].transcript;
+        document.getElementById("solInput").value = txt;
+        enviarMensajeSol();
+    };
+    recSol.onend = () => { grabandoSol = false; btn.textContent = "🎙️"; };
+    recSol.start();
+}
+
+async function enviarMensajeSol() {
+    const input = document.getElementById("solInput");
+    const msg = input.value.trim();
+    if (!msg) return;
+    input.value = "";
+
+    const box = document.getElementById("chatSolMessages");
+    box.innerHTML += `<div style="background:linear-gradient(135deg,#D4AF37,#AA7C11);color:#0A0E14;padding:8px 10px;border-radius:10px;align-self:flex-end;max-width:85%;font-weight:600;">${escapeHtml(msg)}</div>`;
+    box.scrollTop = box.scrollHeight;
+
+    historialSol.push({ role: "user", content: msg });
+
+    try {
+        const res = await fetch(API_CHAT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                message: `[Rol: Sol-IA Anfitriona de AURION Escolaridad. Responde breve sobre Método 20x3, matrículas, becas o Exámenes Libres.]\n${msg}`,
+                sala: "admisiones",
+                history: historialSol.slice(-6)
+            })
+        });
+        const data = await res.json();
+        const reply = data.reply || data.response || data.respuesta || "Con gusto te oriento sobre el Método 20x3 y nuestras opciones de matrícula.";
+        historialSol.push({ role: "assistant", content: reply });
+        box.innerHTML += `<div style="background:#1B2636;border:1px solid rgba(212,175,55,0.3);color:#E2E8F0;padding:10px;border-radius:10px;align-self:flex-start;max-width:88%;">${escapeHtml(reply)}</div>`;
+        box.scrollTop = box.scrollHeight;
+        if (audioSolActivo) hablarTexto(reply, "es-CL");
+    } catch (e) {
+        box.innerHTML += `<div style="background:#1B2636;border:1px solid #F87171;color:#FCA5A5;padding:8px 10px;border-radius:10px;">Sin conexión con el servidor en Render.</div>`;
+        box.scrollTop = box.scrollHeight;
+    }
+}
+
+// --- 4. CONTADOR E INICIALIZACIÓN ---
+function actualizarContadorVisitas() {
+    const el = document.getElementById("contador-numero-escolar");
+    if (!el) return;
+    let total = parseInt(localStorage.getItem("aurion_escolar_visitas") || "35", 10);
+    if (!sessionStorage.getItem("aurion_escolar_contado")) {
+        total += 1;
+        localStorage.setItem("aurion_escolar_visitas", String(total));
+        sessionStorage.setItem("aurion_escolar_contado", "1");
+    }
+    el.textContent = total;
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+    cargarPerfilEscolar();
+    renderizarNotas();
+    cargarHabitos();
+    actualizarContadorVisitas();
+    const estado = document.getElementById("estadoLeoEscolar");
+    if (estado) {
+        estado.textContent = API_CHAT_URL.includes("TU-SERVICIO-EN-RENDER")
+            ? "🟡 Falta configurar URL Render"
+            : "🟢 Astor listo";
+    }
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+});
+</script>
+</body>
+</html>
