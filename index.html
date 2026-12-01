@@ -3,1001 +3,217 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AURION | Aula Escolar con PNL & Tutoría Mineduc</title>
+    <title>AURION | Aula Escolar con PNL & Tutoría</title>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-dark: #0A0E14;
-            --card-bg: #141B26;
-            --gold: #D4AF37;
-            --gold-light: #F6E7B0;
-            --text-light: #E2E8F0;
-            --text-muted: #94A3B8;
-            --accent-green: #25D366;
-            --soft-blue: #63B3ED;
-            --accent-purple: #A78BFA;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
-        body { background-color: var(--bg-dark); color: var(--text-light); line-height: 1.6; min-height: 100vh; overflow-x: hidden; }
-        h1, h2, h3, h4 { font-family: 'Cinzel', serif; letter-spacing: 0.5px; }
-
-        header {
-            background: linear-gradient(180deg, #16202E 0%, var(--bg-dark) 100%);
-            border-bottom: 2px solid var(--gold);
-            padding: 35px 15px 25px;
-            text-align: center;
-        }
-
-        .header-logo-container {
-            margin-bottom: 12px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        .header-logo {
-            width: 85px;
-            height: 85px;
-            border-radius: 50%;
-            border: 2px solid var(--gold);
-            object-fit: cover;
-            box-shadow: 0 0 20px rgba(212, 175, 55, 0.35);
-        }
-
-        .badge {
-            background: linear-gradient(135deg, #D4AF37, #AA7C11);
-            color: #0A0E14;
-            padding: 6px 18px;
-            border-radius: 20px;
-            font-weight: 700;
-            display: inline-block;
-            margin-bottom: 10px;
-            font-size: 0.85rem;
-            text-transform: uppercase;
-        }
-
-        header h1 { font-size: 2.1rem; color: var(--gold-light); margin-bottom: 8px; }
-        header p { font-size: 1rem; max-width: 800px; margin: 0 auto 15px; color: var(--text-muted); }
-
-        .container { max-width: 1000px; margin: 0 auto; padding: 20px 15px 40px; width: 100%; box-sizing: border-box; }
-
-        .nav-switch-box {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-
-        .btn-nav-main {
-            background: #16202E;
-            border: 1.5px solid var(--gold);
-            color: var(--gold-light);
-            padding: 12px 24px;
-            border-radius: 30px;
-            font-weight: 700;
-            font-size: 0.95rem;
-            cursor: pointer;
-            transition: all 0.25s;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .btn-nav-main.active {
-            background: linear-gradient(135deg, #D4AF37, #AA7C11);
-            color: #0A0E14 !important;
-            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
-        }
-
-        #seccion-inicio { display: block; }
-        #seccion-aula { display: none; }
-
-        .aula-box {
-            background: #111722;
-            border: 2px solid var(--gold);
-            border-radius: 18px;
-            padding: 20px 15px;
-            box-shadow: 0 10px 35px rgba(0,0,0,0.7);
-            margin-bottom: 30px;
-            width: 100%;
-            max-width: 100%;
-            box-sizing: border-box;
-        }
-
-        .aula-header-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            border-bottom: 1px solid rgba(212, 175, 55, 0.25);
-            padding-bottom: 12px;
-            margin-bottom: 15px;
-        }
-
-        .aula-title { font-size: 1.25rem; color: var(--gold-light); display: flex; align-items: center; gap: 8px; }
-
-        .select-pais {
-            background: #1A2433;
-            color: #FFF;
-            border: 1px solid var(--gold);
-            border-radius: 12px;
-            padding: 6px 10px;
-            font-size: 0.85rem;
-            outline: none;
-        }
-
-        .selector-salas {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-            gap: 8px;
-            margin-bottom: 16px;
-        }
-
-        .btn-sala {
-            background: #16202E;
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            border-radius: 12px;
-            padding: 10px 6px;
-            color: var(--text-light);
-            cursor: pointer;
-            font-size: 0.82rem;
-            font-weight: 600;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            transition: all 0.2s;
-        }
-
-        .btn-sala.active {
-            background: linear-gradient(135deg, #D4AF37, #AA7C11);
-            color: #0A0E14 !important;
-            border-color: #FFF;
-            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
-            transform: translateY(-2px);
-        }
-
-        .btn-sala span.icon { font-size: 1.3rem; }
-
-        .pantalla-clase {
-            background: #0D121A;
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 14px;
-            min-height: 420px;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            width: 100%;
-            max-width: 100%;
-            box-sizing: border-box;
-        }
-
-        .clase-info-bar {
-            background: #162232;
-            padding: 10px 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
-            font-size: 0.9rem;
-        }
-
-        .chat-area-clase {
-            flex: 1;
-            padding: 18px 15px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            font-size: 0.95rem;
-            min-height: 300px;
-            max-height: 450px;
-            box-sizing: border-box;
-        }
-
-        .msg-profe {
-            background: #162232;
-            border: 1px solid rgba(212, 175, 55, 0.25);
-            color: #E2E8F0;
-            padding: 14px 16px;
-            border-radius: 14px 14px 14px 2px;
-            max-width: 90%;
-            line-height: 1.5;
-            align-self: flex-start;
-        }
-
-        .msg-alumno {
-            background: linear-gradient(135deg, #D4AF37, #AA7C11);
-            color: #0A0E14;
-            padding: 12px 16px;
-            border-radius: 14px 14px 2px 14px;
-            max-width: 85%;
-            font-weight: 600;
-            line-height: 1.45;
-            align-self: flex-end;
-        }
-
-        .input-bar-clase {
-            padding: 12px 14px;
-            background: #111722;
-            border-top: 1px solid rgba(212, 175, 55, 0.2);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            box-sizing: border-box;
-        }
-
-        .mic-btn-clase {
-            background: var(--gold);
-            border: none;
-            color: #0A0E14;
-            border-radius: 25px;
-            padding: 10px 16px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-shrink: 0;
-            transition: all 0.2s;
-        }
-
-        .mic-btn-clase.recording { background: #E53E3E; color: #FFF; animation: pulse 1s infinite; }
-        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
-
-        .input-bar-clase input {
-            flex: 1;
-            background: #16202E;
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            border-radius: 22px;
-            padding: 12px 16px;
-            color: #FFF;
-            font-size: 0.95rem;
-            outline: none;
-        }
-
-        .send-btn-clase {
-            background: var(--gold);
-            border: none;
-            color: #0A0E14;
-            border-radius: 50%;
-            width: 44px;
-            height: 44px;
-            cursor: pointer;
-            font-size: 17px;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .hero-banner {
-            background: linear-gradient(135deg, #1E293B 0%, #151D28 100%);
-            border: 1.5px solid var(--gold);
-            padding: 30px 20px;
-            border-radius: 16px;
-            margin-bottom: 25px;
-            text-align: center;
-        }
-        .hero-banner h2 { color: var(--gold-light); font-size: 1.7rem; margin-bottom: 10px; }
-        .hero-banner p { font-size: 1rem; color: #CBD5E1; max-width: 820px; margin: 0 auto; }
-
-        .habits-box { background: #141C26; border: 2px solid var(--gold); border-radius: 15px; padding: 25px 20px; margin: 25px 0; }
-        .habits-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-top: 18px; }
-        .habit-item { background: rgba(26, 34, 45, 0.7); border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 10px; padding: 16px; text-align: left; }
-        .habit-item h4 { color: var(--gold-light); margin-bottom: 6px; font-size: 1rem; }
-        .habit-item p { color: var(--text-muted); font-size: 0.88rem; }
-
-        .tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin: 25px 0; }
-        .tool-card {
-            background: linear-gradient(135deg, #182232, #101622);
-            border: 1.5px solid var(--gold);
-            border-radius: 14px;
-            padding: 20px;
-            text-align: left;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-        .tool-card h3 { color: var(--gold-light); font-size: 1.15rem; margin-bottom: 8px; }
-        .tool-card p { font-size: 0.88rem; color: #CBD5E1; line-height: 1.5; margin-bottom: 15px; }
-
-        .btn-descarga {
-            background: rgba(212, 175, 55, 0.15);
-            border: 1px solid var(--gold);
-            color: var(--gold-light);
-            padding: 9px 16px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 700;
-            cursor: pointer;
-            text-align: center;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            transition: all 0.2s;
-        }
-        .btn-descarga:hover { background: var(--gold); color: #0A0E14 !important; }
-
-        .btn-accion-aula {
-            background: linear-gradient(135deg, #D4AF37, #AA7C11);
-            color: #0A0E14 !important;
-            padding: 16px 36px;
-            border-radius: 40px;
-            font-size: 1.15rem;
-            font-weight: 800;
-            text-decoration: none;
-            display: inline-block;
-            box-shadow: 0 6px 25px rgba(212, 175, 55, 0.4);
-            cursor: pointer;
-            border: none;
-            transition: transform 0.2s;
-        }
-        .btn-accion-aula:hover { transform: scale(1.03); }
-
-        footer { text-align: center; padding: 35px 15px 25px; background: #06080B; color: var(--text-muted); margin-top: 50px; font-size: 0.85rem; border-top: 1px solid rgba(212, 175, 55, 0.2); }
-
-        #sol-widget-container { position: fixed; bottom: 20px; right: 15px; z-index: 9999999; }
-        .sol-bubble-btn { background: rgba(18, 24, 34, 0.95); border: 2px solid var(--gold); border-radius: 50px; padding: 6px 14px; display: flex; align-items: center; cursor: pointer; box-shadow: 0 6px 25px rgba(0,0,0,0.5); }
-        .sol-avatar-pulse { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--gold); overflow: hidden; margin-right: 10px; flex-shrink: 0; }
-        .sol-avatar-pulse img { width: 100%; height: 100%; object-fit: cover; }
-        .sol-bubble-title { color: var(--gold-light); font-size: 12.5px; font-weight: 700; }
-        .sol-bubble-sub { color: #25D366; font-size: 10.5px; font-weight: 600; }
-
-        #sol-chat-window {
-            display: none;
-            position: fixed;
-            bottom: 80px;
-            right: 10px;
-            left: 10px;
-            max-width: 375px;
-            margin: 0 auto;
-            height: 480px;
-            background: #141C26;
-            border: 2px solid var(--gold);
-            border-radius: 18px;
-            box-shadow: 0 12px 40px rgba(0,0,0,0.8);
-            flex-direction: column;
-            overflow: hidden;
-            z-index: 9999999;
-        }
-
-        .sol-chat-header { background: #1C2736; border-bottom: 1.5px solid var(--gold); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; }
-        .sol-chat-messages { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; }
+        :root { --bg-dark:#0A0E14; --card-bg:#141B26; --gold:#D4AF37; --gold-light:#F6E7B0; --text-light:#E2E8F0; --text-muted:#94A3B8; --accent-green:#25D366; --soft-blue:#63B3ED; }
+        * { box-sizing:border-box; margin:0; padding:0; font-family:'Poppins',sans-serif; }
+        body { background-color:var(--bg-dark); color:var(--text-light); line-height:1.6; min-height:100vh; overflow-x:hidden; }
+        h1, h2, h3, h4 { font-family:'Cinzel',serif; letter-spacing:0.5px; }
+        header { background:linear-gradient(180deg,#16202E 0%,var(--bg-dark) 100%); border-bottom:2px solid var(--gold); padding:24px 15px 18px; text-align:center; }
+        .header-logo-container { margin-bottom:10px; display:flex; justify-content:center; align-items:center; }
+        .header-logo { width:82px; height:82px; border-radius:50%; border:2px solid var(--gold); object-fit:cover; box-shadow:0 0 20px rgba(212,175,55,0.35); }
+        .badge { background:linear-gradient(135deg,#D4AF37,#AA7C11); color:#0A0E14; padding:5px 16px; border-radius:20px; font-weight:700; display:inline-block; margin-bottom:8px; font-size:0.8rem; text-transform:uppercase; }
+        header h1 { font-size:1.95rem; color:var(--gold-light); margin-bottom:6px; }
+        header p { font-size:0.94rem; max-width:800px; margin:0 auto; color:var(--text-muted); }
+        .container { max-width:1000px; margin:0 auto; padding:18px 14px 40px; width:100%; }
+        .nav-switch-box { display:flex; justify-content:center; gap:10px; margin-bottom:18px; flex-wrap:wrap; }
+        .btn-nav-main { background:#16202E; border:1.5px solid var(--gold); color:var(--gold-light); padding:10px 20px; border-radius:30px; font-weight:700; font-size:0.9rem; cursor:pointer; transition:all 0.25s; display:inline-flex; align-items:center; gap:6px; }
+        .btn-nav-main.active { background:linear-gradient(135deg,#D4AF37,#AA7C11); color:#0A0E14 !important; box-shadow:0 4px 15px rgba(212,175,55,0.4); }
+        #seccion-aula { display:block; }
+        #seccion-inicio { display:none; }
+        .aula-box { background:#111722; border:2px solid var(--gold); border-radius:18px; padding:18px 14px; box-shadow:0 10px 35px rgba(0,0,0,0.7); margin-bottom:20px; }
+        .aula-header-top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1px solid rgba(212,175,55,0.25); padding-bottom:10px; margin-bottom:12px; }
+        .aula-title { font-size:1.15rem; color:var(--gold-light); display:flex; align-items:center; gap:8px; font-weight:700; }
+        .perfil-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; background:#0D121A; padding:10px; border-radius:12px; border:1px solid rgba(212,175,55,0.25); }
+        .in-perfil, .select-pais { background:#1A2433; color:#FFF; border:1px solid rgba(212,175,55,0.5); border-radius:10px; padding:6px 10px; font-size:0.83rem; outline:none; }
+        .in-perfil { flex:1; min-width:130px; }
+        .selector-salas { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; margin-bottom:14px; }
+        .btn-sala { background:#16202E; border:1px solid rgba(212,175,55,0.3); border-radius:12px; padding:9px 6px; color:var(--text-light); cursor:pointer; font-size:0.8rem; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:4px; transition:all 0.2s; }
+        .btn-sala.active { background:linear-gradient(135deg,#D4AF37,#AA7C11); color:#0A0E14 !important; border-color:#FFF; box-shadow:0 0 15px rgba(212,175,55,0.4); transform:translateY(-1px); }
+        .btn-sala span.icon { font-size:1.25rem; }
+        .pantalla-clase { background:#0D121A; border:1px solid rgba(255,255,255,0.08); border-radius:14px; min-height:400px; display:flex; flex-direction:column; overflow:hidden; }
+        .clase-info-bar { background:#162232; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; border-bottom:1px solid rgba(212,175,55,0.2); font-size:0.82rem; }
+        .btn-mini-aula { background:#0D121A; border:1px solid rgba(212,175,55,0.45); color:var(--gold-light); border-radius:14px; padding:4px 10px; font-size:0.78rem; font-weight:600; cursor:pointer; }
+        .btn-mini-aula.activo { background:#0284C7; border-color:#38BDF8; color:#FFF; }
+        .chat-area-clase { flex:1; padding:15px 14px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; min-height:280px; max-height:420px; font-size:0.93rem; }
+        .msg-profe { background:#162232; border:1px solid rgba(212,175,55,0.25); color:#E2E8F0; padding:12px 14px; border-radius:14px 14px 14px 2px; max-width:90%; line-height:1.5; align-self:flex-start; }
+        .msg-alumno { background:linear-gradient(135deg,#D4AF37,#AA7C11); color:#0A0E14; padding:10px 14px; border-radius:14px 14px 2px 14px; max-width:85%; font-weight:600; line-height:1.45; align-self:flex-end; }
+        .ia-tag { display:inline-block; font-size:0.68rem; color:var(--gold-light); background:rgba(212,175,55,0.14); border:1px solid rgba(212,175,55,0.35); border-radius:10px; padding:1px 8px; margin-bottom:4px; }
+        .input-bar-clase { padding:10px 12px; background:#111722; border-top:1px solid rgba(212,175,55,0.2); display:flex; align-items:center; gap:8px; }
+        .mic-btn-clase { background:var(--gold); border:none; color:#0A0E14; border-radius:25px; padding:9px 14px; cursor:pointer; font-size:13.5px; font-weight:700; display:flex; align-items:center; gap:5px; flex-shrink:0; }
+        .mic-btn-clase.recording { background:#E53E3E; color:#FFF; }
+        .input-bar-clase input { flex:1; background:#16202E; border:1px solid rgba(212,175,55,0.3); border-radius:22px; padding:10px 14px; color:#FFF; font-size:0.92rem; outline:none; }
+        .send-btn-clase { background:var(--gold); border:none; color:#0A0E14; border-radius:50%; width:40px; height:40px; cursor:pointer; font-size:16px; font-weight:bold; flex-shrink:0; }
+        .notas-box { background:#0E1520; border:1.5px dashed var(--soft-blue); border-radius:14px; padding:14px; margin-top:14px; }
+        .notas-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+        .nota-item { background:#141D2B; border-left:3px solid var(--soft-blue); padding:6px 10px; border-radius:6px; display:flex; justify-content:space-between; align-items:center; margin-top:6px; font-size:0.84rem; }
+        .habitos-check { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; font-size:0.78rem; color:#CBD5E1; }
+        .habitos-check label { display:flex; align-items:center; gap:4px; cursor:pointer; background:#141D2B; padding:4px 9px; border-radius:12px; }
+        .hero-banner { background:linear-gradient(135deg,#1E293B 0%,#151D28 100%); border:1.5px solid var(--gold); padding:26px 18px; border-radius:16px; margin-bottom:22px; text-align:center; }
+        .hero-banner h2 { color:var(--gold-light); font-size:1.6rem; margin-bottom:10px; }
+        .habits-box { background:#141C26; border:2px solid var(--gold); border-radius:15px; padding:22px 18px; margin:20px 0; }
+        .habits-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-top:14px; }
+        .habit-item { background:rgba(26,34,45,0.7); border:1px solid rgba(212,175,55,0.3); border-radius:10px; padding:14px; text-align:left; }
+        .habit-item h4 { color:var(--gold-light); margin-bottom:5px; font-size:0.96rem; }
+        .habit-item p { color:var(--text-muted); font-size:0.84rem; }
+        .tools-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin:20px 0; }
+        .tool-card { background:linear-gradient(135deg,#182232,#101622); border:1.5px solid var(--gold); border-radius:14px; padding:18px; text-align:left; display:flex; flex-direction:column; justify-content:space-between; gap:12px; }
+        .btn-descarga { background:rgba(212,175,55,0.15); border:1px solid var(--gold); color:var(--gold-light); padding:8px 14px; border-radius:20px; font-size:0.83rem; font-weight:700; cursor:pointer; }
+        .btn-accion-aula { background:linear-gradient(135deg,#D4AF37,#AA7C11); color:#0A0E14 !important; padding:14px 30px; border-radius:40px; font-size:1.05rem; font-weight:800; cursor:pointer; border:none; }
+        footer { text-align:center; padding:30px 15px 25px; background:#06080B; color:var(--text-muted); margin-top:35px; font-size:0.84rem; border-top:1px solid rgba(212,175,55,0.2); }
+        #sol-widget-container { position:fixed; bottom:18px; right:14px; z-index:9999999; }
+        .sol-bubble-btn { background:rgba(18,24,34,0.95); border:2px solid var(--gold); border-radius:50px; padding:6px 14px; display:flex; align-items:center; cursor:pointer; box-shadow:0 6px 25px rgba(0,0,0,0.5); }
+        .sol-avatar-pulse { width:38px; height:38px; border-radius:50%; border:2px solid var(--gold); overflow:hidden; margin-right:9px; flex-shrink:0; }
+        .sol-avatar-pulse img { width:100%; height:100%; object-fit:cover; }
+        #sol-chat-window { display:none; position:fixed; bottom:78px; right:10px; left:10px; max-width:375px; margin:0 auto; height:460px; background:#141C26; border:2px solid var(--gold); border-radius:18px; box-shadow:0 12px 40px rgba(0,0,0,0.8); flex-direction:column; overflow:hidden; z-index:9999999; }
+        .sol-chat-header { background:#1C2736; border-bottom:1.5px solid var(--gold); padding:10px 14px; display:flex; align-items:center; justify-content:space-between; }
+        .sol-chat-messages { flex:1; padding:12px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; font-size:0.88rem; }
     </style>
-</head>
-<body>
-
+</head><body>
     <header>
         <div class="header-logo-container">
-            <img src="https://raw.githubusercontent.com/terapiasol-ai/Aurion/main/image%20(4).jpg" 
-                 onerror="this.onerror=null; this.src='https://files.manuscdn.com/user_upload_by_module/session_file/310519663295304532/SXAbPHcoYQWtVFRu.jpg';" 
-                 alt="Logo Aula Escolar" 
-                 class="header-logo">
+            <img src="https://raw.githubusercontent.com/terapiasol-ai/Aurion/main/image%20(4).jpg" onerror="this.onerror=null; this.src='https://files.manuscdn.com/user_upload_by_module/session_file/310519663295304532/SXAbPHcoYQWtVFRu.jpg';" alt="Logo Aula Escolar" class="header-logo">
         </div>
-
         <span class="badge">🎒 Tutoría Integral del Siglo XXI & PNL</span>
         <h1>AURION Escolaridad</h1>
-        <p>Acompañamiento paciente alineado al Mineduc (1° Básico a 4° Medio) y Exámenes Libres. El Método 20x3 para formar niños autónomos y felices.</p>
+        <p>Acompañamiento alineado al currículo escolar de Chile (Mineduc) y otros países. Método 20x3 con voz humana.</p>
     </header>
 
     <div class="container">
-
         <div class="nav-switch-box">
-            <button class="btn-nav-main active" id="btnTabInicio" onclick="mostrarSeccion('inicio')">
-                📖 Información & El Método 20x3
-            </button>
-            <button class="btn-nav-main" id="btnTabAula" onclick="mostrarSeccion('aula')">
-                🏫 Entrar al Aula de Clases en Vivo
-            </button>
+            <button class="btn-nav-main active" id="btnTabAula" onclick="mostrarSeccion('aula')">🏫 Aula de Clases en Vivo</button>
+            <button class="btn-nav-main" id="btnTabInicio" onclick="mostrarSeccion('inicio')">📖 Método 20x3, Stencils & Billetes</button>
+        </div>
+
+        <div id="seccion-aula">
+            <div class="aula-box">
+                <div class="aula-header-top">
+                    <div class="aula-title"><span id="profesorEmoji">📚</span> <span id="profesorNombre">Astor (Tutor Pedagógico)</span></div>
+                    <div id="estadoLeoEscolar" style="font-size:0.8rem; color:var(--gold-light); font-weight:600;">🟡 Conectando con Astor...</div>
+                </div>
+
+                <div class="perfil-bar">
+                    <input type="text" id="inAlumno" class="in-perfil" placeholder="Nombre del Alumno" onchange="guardarPerfilEscolar()">
+                    <select class="select-pais" id="selectPais" onchange="cambiarPais()">
+                        <option value="Chile">🇨🇱 Chile (Mineduc)</option>
+                        <option value="México">🇲🇽 México (SEP)</option>
+                        <option value="Colombia">🇨🇴 Colombia (MEN)</option>
+                        <option value="Argentina">🇦🇷 Argentina</option>
+                        <option value="España">🇪🇸 España (LOMLOE)</option>
+                        <option value="Internacional">🌎 Otro País</option>
+                    </select>
+                    <select class="select-pais" id="selectVozEscolar" onchange="guardarPerfilEscolar()">
+                        <option value="femenino">👩 Voz Paloma</option>
+                        <option value="masculino">👨 Voz Alonso</option>
+                    </select>
+                </div>
+
+                <div class="selector-salas">
+                    <button class="btn-sala active" id="btn-profesor" onclick="cambiarSala('profesor', '📚', 'Astor (Tutor Pedagógico)', '¡Hola! Soy Astor, tu tutor escolar. Dime tu curso, materia o tarea de hoy y la resolvemos directo y sin rodeos.')"><span class="icon">🎒</span><span>Tutor Escolar</span></button>
+                    <button class="btn-sala" id="btn-ingles" onclick="cambiarSala('ingles', '🇬🇧', 'Profesor de Inglés', 'Welcome! I am your English tutor. What topic or vocabulary would you like to practice today?')"><span class="icon">🇬🇧</span><span>English Club</span></button>
+                    <button class="btn-sala" id="btn-tecno" onclick="cambiarSala('tecno', '💻', 'Tutor de Tecnología & IA', '¡Hola! Aquí aprendemos lógica, programación y herramientas digitales prácticas. ¿Qué proyecto vemos hoy?')"><span class="icon">💻</span><span>Tecnología & IA</span></button>
+                    <button class="btn-sala" id="btn-negocios" onclick="cambiarSala('negocios', '📈', 'Asesor Financiero LEO', '¡Hola! Saca tus billetes de práctica y aprendamos finanzas y mentalidad de dueño. ¿Qué jugamos hoy?')"><span class="icon">🎲</span><span>Finanzas</span></button>
+                    <button class="btn-sala" id="btn-leo" onclick="cambiarSala('leo', '🦁', 'Orientador de Hábitos', '¡Hola! Aquí organizamos tus hábitos de estudio, mochila y concentración. ¿En qué te ayudo?')"><span class="icon">🦁</span><span>Hábitos & Foco</span></button>
+                </div>
+
+                <div class="pantalla-clase">
+                    <div class="clase-info-bar">
+                        <span style="color:#25D366; font-weight:600;">🟢 Modo 20x3</span>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                            <button onclick="toggleTimer20()" id="btnTimer20" class="btn-mini-aula">⏱️ 20:00</button>
+                            <button onclick="toggleManosLibresClase()" id="btnManosClase" class="btn-mini-aula">🎧 Manos Libres</button>
+                            <button onclick="toggleAudioClase()" id="btnAudioClase" class="btn-mini-aula">🔊 Voz</button>
+                        </div>
+                    </div>
+
+                    <div class="chat-area-clase" id="chatClaseArea">
+                        <div class="msg-profe" id="msgBienvenidaProfe">¡Hola! Soy <strong>Astor</strong>, tu tutor escolar. Ponte tus audífonos, anota tus notas abajo si quieres que las revisemos, o toca <strong>🎙️ Hablar</strong> para preguntarme tu duda directo.</div>
+                    </div>
+
+                    <div class="input-bar-clase">
+                        <button class="mic-btn-clase" id="micBtnClase" onclick="toggleMicClase()"><span>🎙️ Hablar</span></button>
+                        <input type="text" id="inputClase" placeholder="Habla o escribe tu materia / duda..." onkeypress="if(event.key==='Enter') enviarMensajeClase()">
+                        <button class="send-btn-clase" onclick="enviarMensajeClase()">➤</button>
+                    </div>
+                </div>
+
+                <div class="notas-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                        <strong style="color:#BAE6FD; font-size:0.9rem;">📓 Libreta de Notas, Pruebas y Hábitos</strong>
+                        <button onclick="revisarMisNotasConAstor()" class="btn-mini-aula" style="background:#0284C7;color:#FFF;border-color:#38BDF8;">📊 Revisar mis Notas con Astor</button>
+                    </div>
+                    <div class="notas-row">
+                        <input type="text" id="inMateriaNota" class="in-perfil" placeholder="Materia / Prueba (ej: Matemáticas)">
+                        <input type="text" id="inValorNota" class="in-perfil" style="max-width:120px;" placeholder="Nota (ej: 4.2)">
+                        <button onclick="guardarNotaEscolar()" class="btn-mini-aula" style="background:var(--gold);color:#0A0E14;font-weight:800;">💾 Guardar</button>
+                    </div>
+                    <div id="listaNotasEscolar"></div>
+                    <div class="habitos-check">
+                        <label><input type="checkbox" id="hab1" onchange="guardarHabitos()"> 🎒 Mochila lista</label>
+                        <label><input type="checkbox" id="hab2" onchange="guardarHabitos()"> 💌 Revisé circulares</label>
+                        <label><input type="checkbox" id="hab3" onchange="guardarHabitos()"> 🧼 Mesa y manos limpias</label>
+                        <label><input type="checkbox" id="hab4" onchange="guardarHabitos()"> 🎙️ Grabé mi audio</label>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div id="seccion-inicio">
             <div class="hero-banner">
                 <h2>🚨 ¿Estrés por notas rojas y tareas en casa?</h2>
-                <p>
-                    El hogar debe ser un lugar de descanso, no una segunda jornada escolar agotadora. Con el <strong>Método 20x3</strong> (solo 20 minutos, 3 veces por semana), tu hijo se pone sus audífonos y despeja sus dudas escolares con calma, devolviéndole la paz a las tardes familiares.
-                </p>
-                <div style="margin-top: 22px;">
-                    <button class="btn-accion-aula" onclick="mostrarSeccion('aula')">
-                        🚀 ¡Entrar al Aula de Clases Ahora!
-                    </button>
-                </div>
+                <p>Con el <strong>Método 20x3</strong> (20 minutos, 3 veces por semana), tu hijo se pone sus audífonos y despeja dudas con calma, devolviendo la paz a las tardes familiares.</p>
+                <div style="margin-top:18px;"><button class="btn-accion-aula" onclick="mostrarSeccion('aula')">🚀 Ir al Aula de Clases</button></div>
             </div>
 
             <div class="habits-box">
-                <h2 style="text-align: center; color: var(--gold-light); margin-bottom: 8px;">🌟 Los 4 Hábitos de Oro</h2>
-                <p style="text-align: center; color: var(--text-muted); font-size: 0.9rem;">Formación integral para el carácter y la vida:</p>
-
+                <h2 style="text-align:center; color:var(--gold-light);">🌟 Los 4 Hábitos de Oro</h2>
                 <div class="habits-grid">
-                    <div class="habit-item">
-                        <h4>🎒 Mochila lista la tarde anterior</h4>
-                        <p>El tutor le recuerda revisar su horario y dejar cuadernos listos para salir con calma en la mañana.</p>
-                    </div>
-                    <div class="habit-item">
-                        <h4>💌 Comunicación con la Familia</h4>
-                        <p>En cada sesión revisa si hay circulares o libretas para que nada importante se olvide.</p>
-                    </div>
-                    <div class="habit-item">
-                        <h4>🧼 Higiene y entorno ordenado</h4>
-                        <p>Lavado de manos y mesa despejada antes de iniciar sus 20 minutos de foco.</p>
-                    </div>
-                    <div class="habit-item">
-                        <h4>🎙️ Audio Nocturno en su Propia Voz</h4>
-                        <p>El niño escribe su resumen a mano y lo graba; escucharse antes de dormir fija la memoria durante el sueño y eleva su autoestima.</p>
-                    </div>
+                    <div class="habit-item"><h4>🎒 Mochila lista</h4><p>Horario y cuadernos ordenados la tarde anterior.</p></div>
+                    <div class="habit-item"><h4>💌 Comunicación</h4><p>Revisión diaria de circulares y libreta familiar.</p></div>
+                    <div class="habit-item"><h4>🧼 Higiene y orden</h4><p>Lavado de manos y mesa despejada antes de iniciar.</p></div>
+                    <div class="habit-item"><h4>🎙️ Audio Nocturno</h4><p>Escribe su resumen a mano y lo escucha en su propia voz al dormir.</p></div>
                 </div>
             </div>
 
             <div class="tools-grid">
                 <div class="tool-card">
-                    <div>
-                        <h3>✍️ Stencils de Caligrafía en Cursiva (2 Modelos)</h3>
-                        <p>
-                            <em>«No es la mano la que escribe, es el cerebro».</em> Plantillas oficiales del abecedario en letra cursiva minúscula y pautas de trazo para imprimir y guiar la memoria muscular.
-                        </p>
-                    </div>
-                    <button onclick="abrirPlantillasCaligrafia()" class="btn-descarga">
-                        📄 Abrir Stencils de Caligrafía (Para Imprimir)
-                    </button>
+                    <div><h3>✍️ Stencils de Caligrafía en Cursiva (2 Modelos)</h3><p style="font-size:0.86rem;color:#CBD5E1;"><em>«No es la mano la que escribe, es el cerebro».</em> Plantillas oficiales para imprimir.</p></div>
+                    <button onclick="abrirPlantillasCaligrafia()" class="btn-descarga">📄 Abrir Stencils (Imprimir)</button>
                 </div>
-
                 <div class="tool-card">
-                    <div>
-                        <h3>💵 Billetes de Práctica (Todas las Denominaciones)</h3>
-                        <p>
-                            Educación comercial infantil. Hoja oficial con billetes de todas las denominaciones para recortar, jugar a la prosperidad y entrenar la mente de dueño por ambas caras.
-                        </p>
-                    </div>
-                    <button onclick="abrirBilletesConGuia()" class="btn-descarga">
-                        🖨️ Abrir Billetes de Práctica (Para Imprimir)
-                    </button>
+                    <div><h3>💵 Billetes de Práctica (Todas las Denominaciones)</h3><p style="font-size:0.86rem;color:#CBD5E1;">Educación comercial infantil con guía para imprimir por ambos lados.</p></div>
+                    <button onclick="abrirBilletesConGuia()" class="btn-descarga">🖨️ Abrir Billetes (Imprimir)</button>
                 </div>
             </div>
 
-            <div style="background:#151F2D; border:1px solid var(--soft-blue); padding:22px; border-radius:14px; text-align:center; margin:25px 0;">
-                <h3 style="color:var(--soft-blue); margin-bottom:8px;">💡 Acompañamiento para Estudio en Casa & Exámenes Libres</h3>
-                <p style="font-size:0.92rem; color:#CBD5E1; line-height:1.55;">
-                    Aurion entrega toda la preparación pedagógica alineada a las Bases Curriculares del Mineduc (1° básico a 4° medio). 
-                    Para familias que optan por educación en casa o que no asisten al colegio, la inscripción formal a los Exámenes Libres oficiales es responsabilidad exclusiva del apoderado ante el Mineduc.
-                </p>
+            <div style="background:#151F2D; border:1px solid var(--soft-blue); padding:18px; border-radius:14px; text-align:center;">
+                <h3 style="color:var(--soft-blue); margin-bottom:6px;">💡 Estudio en Casa & Exámenes Libres</h3>
+                <p style="font-size:0.88rem; color:#CBD5E1;">Preparación alineada al Mineduc (1° básico a 4° medio). La inscripción oficial a Exámenes Libres es responsabilidad del apoderado.</p>
             </div>
         </div>
-
-        <div id="seccion-aula">
-            <div style="text-align:left; margin-bottom:15px;">
-                <button onclick="mostrarSeccion('inicio')" class="btn-nav-main" style="background:#1C2736; font-size:0.88rem; padding:8px 18px;">
-                    ⬅️ Volver a la Información / Inicio
-                </button>
-            </div>
-
-            <div class="aula-box">
-                <div class="aula-header-top">
-                    <div class="aula-title">
-                        <span id="profesorEmoji">📚</span>
-                        <span id="profesorNombre">Astor (Tutor Pedagógico Mineduc)</span>
-                    </div>
-                    <div>
-                        <select class="select-pais" id="selectPais" onchange="cambiarPais()">
-                            <option value="Chile">🇨🇱 Chile (Mineduc)</option>
-                            <option value="México">🇲🇽 México (SEP)</option>
-                            <option value="Colombia">🇨🇴 Colombia (MEN)</option>
-                            <option value="Argentina">🇦🇷 Argentina</option>
-                            <option value="España">🇪🇸 España (LOMLOE)</option>
-                            <option value="Internacional">🌎 Otro País</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="selector-salas">
-                    <button class="btn-sala active" id="btn-profesor" onclick="cambiarSala('profesor', '📚', 'Astor (Tutor Pedagógico)', '¡Hola! Soy Astor, tu tutor escolar. Cuéntame qué materia o tarea tienes hoy y la resolvemos juntos con paciencia en tus 20 minutos de foco.')">
-                        <span class="icon">🎒</span>
-                        <span>Tutor Escolar</span>
-                    </button>
-                    <button class="btn-sala" id="btn-ingles" onclick="cambiarSala('ingles', '🇬🇧', 'Profesor de Inglés', 'Welcome! Hello, I am your English tutor. What topic or vocabulary would you like to practice today?')">
-                        <span class="icon">🇬🇧</span>
-                        <span>English Club</span>
-                    </button>
-                    <button class="btn-sala" id="btn-tecno" onclick="cambiarSala('tecno', '💻', 'Tutor de Tecnología, IA & Robótica', '¡Hola! En esta sala aprenderemos lógica, robótica práctica y herramientas digitales para que tengas un oficio real para tu futuro. ¿Qué proyecto revisamos?')">
-                        <span class="icon">💻</span>
-                        <span>Tecnología & IA</span>
-                    </button>
-                    <button class="btn-sala" id="btn-negocios" onclick="cambiarSala('negocios', '📈', 'Asesor Financiero LEO (Juego de Comercio)', '¡Hola! Yo soy tu compañero de juego. Saca tus billetes de práctica y juguemos a comprar activos o administrar presupuestos. ¿Comenzamos?')">
-                        <span class="icon">🎲</span>
-                        <span>Finanzas</span>
-                    </button>
-                    <button class="btn-sala" id="btn-leo" onclick="cambiarSala('leo', '🦁', 'Orientador de Hábitos y Foco', '¡Hola! Aquí organizamos tus métodos de estudio, concentración y liderazgo personal. ¿En qué te gustaría enfocarte hoy?')">
-                        <span class="icon">🦁</span>
-                        <span>Hábitos & Foco</span>
-                    </button>
-                </div>
-
-                <div class="pantalla-clase">
-                    <div class="clase-info-bar">
-                        <span style="color: #25D366; font-weight: 600;">🟢 Sesión Activa • Modo 20 Minutos de Calma</span>
-                        <button onclick="toggleAudioClase()" id="btnAudioClase" style="background:none; border:none; color:var(--gold); cursor:pointer; font-size:14px;">🔊 Voz Activa</button>
-                    </div>
-
-                    <div class="chat-area-clase" id="chatClaseArea">
-                        <div class="msg-profe" id="msgBienvenidaProfe">
-                            ¡Hola! Soy <strong>Astor</strong>, tu tutor escolar.<br><br>
-                            Ponte tus audífonos, toca el botón amarillo <strong>🎙️ Hablar</strong> o escribe en la barra: cuéntame qué materia estás viendo y la resolvemos juntos paso a paso.
-                        </div>
-                    </div>
-
-                    <div class="input-bar-clase">
-                        <button class="mic-btn-clase" id="micBtnClase" onclick="toggleMicClase()" title="Toca para empezar a hablar">
-                            <span>🎙️ Hablar</span>
-                        </button>
-                        <input type="text" id="inputClase" placeholder="Habla con el micrófono o escribe tu pregunta..." onkeypress="handleKeyClase(event)">
-                        <button class="send-btn-clase" onclick="enviarMensajeClase()">➤</button>
-                    </div>
-                </div>
-            </div>
-
-            <div style="text-align:center; margin-top:20px;">
-                <button onclick="mostrarSeccion('inicio')" class="btn-nav-main">
-                    ⬅️ Volver a la Información Principal
-                </button>
-            </div>
-        </div>
-
     </div>
 
     <footer>
         <p>&copy; 2026 AURION &bull; Aula Virtual Escolar &bull; Dirección Pedagógica: Sol Sánchez Contreras | Chile</p>
-        
-        <div style="margin-top: 15px; display: flex; justify-content: center; align-items: center;">
-            <div style="display:inline-flex; align-items:center; gap:8px; background:#141B26; padding:6px 16px; border-radius:20px; border:1.5px solid var(--gold); color:var(--gold-light); font-size:0.85rem; font-weight:700;">
-                <span>🎓 Alumnos & Visitas:</span>
-                <span id="contador-numero-escolar" style="background:var(--gold); color:#0A0E14; padding:2px 8px; border-radius:10px; font-size:0.9rem;">35</span>
-            </div>
-        </div>
+        <div style="margin-top:12px;"><div style="display:inline-flex;align-items:center;gap:8px;background:#141B26;padding:6px 16px;border-radius:20px;border:1.5px solid var(--gold);color:var(--gold-light);font-size:0.84rem;font-weight:700;"><span>🎓 Alumnos & Visitas:</span><span id="contador-numero-escolar" style="background:var(--gold);color:#0A0E14;padding:2px 8px;border-radius:10px;">35</span></div></div>
     </footer>
 
     <div id="sol-widget-container">
         <div class="sol-bubble-btn" onclick="toggleSolChat()">
-            <div class="sol-avatar-pulse">
-                <img src="https://raw.githubusercontent.com/terapiasol-ai/Aurion/main/image%20(4).jpg" alt="Sol-IA">
-            </div>
-            <div style="text-align:left; line-height:1.2;">
-                <div class="sol-bubble-title">Sol-IA • Admisiones & Becas</div>
-                <div class="sol-bubble-sub">🟢 Atención a Familias</div>
-            </div>
+            <div class="sol-avatar-pulse"><img src="https://raw.githubusercontent.com/terapiasol-ai/Aurion/main/image%20(4).jpg" alt="Sol-IA"></div>
+            <div style="text-align:left;line-height:1.2;"><div style="color:var(--gold-light);font-size:12px;font-weight:700;">Sol-IA • Admisiones</div><div style="color:#25D366;font-size:10px;">🟢 Familias</div></div>
         </div>
-
         <div id="sol-chat-window">
             <div class="sol-chat-header">
-                <div style="display:flex; align-items:center; gap:8px;">
-                    <img src="https://raw.githubusercontent.com/terapiasol-ai/Aurion/main/image%20(4).jpg" style="width:30px; height:30px; border-radius:50%; border:1.5px solid var(--gold);" alt="Sol-IA">
-                    <div>
-                        <div style="color:#FFF; font-weight:700; font-size:12px;">Sol-IA Anfitriona</div>
-                        <div style="color:#25D366; font-size:10px;">Atención a Familias</div>
-                    </div>
-                </div>
-                <div style="display:flex; align-items:center; gap:6px;">
-                    <button onclick="toggleVoiceAudioSol()" id="solVoiceToggle" style="background:none; border:none; color:var(--gold); cursor:pointer; font-size:15px;">🔊</button>
-                    <button onclick="toggleSolChat()" style="background:none; border:none; color:var(--text-muted); font-size:18px; cursor:pointer;">✕</button>
-                </div>
+                <div style="display:flex;align-items:center;gap:8px;"><img src="https://raw.githubusercontent.com/terapiasol-ai/Aurion/main/image%20(4).jpg" style="width:28px;height:28px;border-radius:50%;border:1.5px solid var(--gold);" alt="Sol-IA"><div><div style="color:#FFF;font-weight:700;font-size:12px;">Sol-IA Anfitriona</div><div style="color:#25D366;font-size:10px;">Admisiones & Becas</div></div></div>
+                <div style="display:flex;gap:6px;"><button onclick="toggleVoiceAudioSol()" id="solVoiceToggle" style="background:none;border:none;color:var(--gold);cursor:pointer;">🔊</button><button onclick="toggleSolChat()" style="background:none;border:none;color:#94A3B8;font-size:18px;cursor:pointer;">✕</button></div>
             </div>
-
-            <div class="sol-chat-messages" id="chatSolMessages">
-                <div style="background:#1B2636; border:1px solid rgba(212,175,55,0.3); color:#E2E8F0; padding:10px; border-radius:10px; font-size:0.88rem; line-height:1.4;">
-                    ¡Hola! Soy <strong>Sol-IA</strong>, anfitriona de Aurion.<br><br>
-                    Si deseas consultar sobre el ingreso al <strong>Método 20x3</strong>, aranceles o postular al programa usando la clave familiar <strong>unigen</strong>, dime qué necesitas y te oriento con calma.
-                </div>
-            </div>
-
-            <div style="padding:8px; background:#101620; border-top:1px solid rgba(212,175,55,0.2); display:flex; gap:6px; align-items:center;">
-                <button id="solMicBtn" onclick="toggleDictadoSol()" style="background:var(--gold); border:none; color:#0A0E14; border-radius:50%; width:34px; height:34px; cursor:pointer; font-size:15px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">🎙️</button>
-                <input type="text" id="solInput" placeholder="Consulta sobre matrículas o becas..." onkeypress="if(event.key==='Enter') enviarMensajeSol()" style="flex:1; background:#182230; border:1px solid rgba(212,175,55,0.3); border-radius:15px; padding:8px 12px; color:#FFF; font-size:0.85rem; outline:none;">
-                <button onclick="enviarMensajeSol()" style="background:var(--gold); border:none; color:#000; border-radius:50%; width:34px; height:34px; cursor:pointer; font-weight:bold; flex-shrink:0;">➤</button>
+            <div class="sol-chat-messages" id="chatSolMessages"><div style="background:#1B2636;border:1px solid rgba(212,175,55,0.3);color:#E2E8F0;padding:10px;border-radius:10px;">¡Hola! Soy <strong>Sol-IA</strong>. Consulta sobre el Método 20x3, aranceles o becas usando tu clave familiar.</div></div>
+            <div style="padding:8px;background:#101620;border-top:1px solid rgba(212,175,55,0.2);display:flex;gap:6px;align-items:center;">
+                <button id="solMicBtn" onclick="toggleDictadoSol()" style="background:var(--gold);border:none;color:#0A0E14;border-radius:50%;width:34px;height:34px;cursor:pointer;">🎙️</button>
+                <input type="text" id="solInput" placeholder="Consulta matrículas o becas..." onkeypress="if(event.key==='Enter') enviarMensajeSol()" style="flex:1;background:#182230;border:1px solid rgba(212,175,55,0.3);border-radius:15px;padding:8px 12px;color:#FFF;font-size:0.85rem;outline:none;">
+                <button onclick="enviarMensajeSol()" style="background:var(--gold);border:none;color:#000;border-radius:50%;width:34px;height:34px;cursor:pointer;font-weight:bold;">➤</button>
             </div>
         </div>
     </div>
-
-    <script>
-        const LEO_ENDPOINT = "https://leo-maestro-7q4s.onrender.com/api/chat";
-        const SOL_ENDPOINT = "https://solsanchez-ai-ulq2.onrender.com/api/chat";
-
-        let salaActual = "profesor";
-        let paisActual = "Chile";
-        let vozClaseActiva = true;
-        let vozSolActiva = true;
-        let recognitionClase = null;
-        let recognitionSol = null;
-        let grabacionClase = false;
-        let grabacionSol = false;
-
-        function inicializarContador() {
-            const base = 35;
-            let visitasLocales = parseInt(localStorage.getItem("aurion_visitas_escolar_final_v3") || "0") + 1;
-            localStorage.setItem("aurion_visitas_escolar_final_v3", visitasLocales);
-            const total = base + visitasLocales;
-            const el = document.getElementById("contador-numero-escolar");
-            if (el) el.innerText = total;
-        }
-        inicializarContador();
-
-        function mostrarSeccion(seccion) {
-            const secInicio = document.getElementById("seccion-inicio");
-            const secAula = document.getElementById("seccion-aula");
-            const btnInicio = document.getElementById("btnTabInicio");
-            const btnAula = document.getElementById("btnTabAula");
-
-            if (seccion === "aula") {
-                secInicio.style.display = "none";
-                secAula.style.display = "block";
-                btnInicio.classList.remove("active");
-                btnAula.classList.add("active");
-            } else {
-                secAula.style.display = "none";
-                secInicio.style.display = "block";
-                btnAula.classList.remove("active");
-                btnInicio.classList.add("active");
-            }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function cambiarPais() {
-            paisActual = document.getElementById("selectPais").value;
-        }
-
-        function cambiarSala(faceta, emoji, nombre, bienvenida) {
-            salaActual = faceta;
-            document.querySelectorAll(".btn-sala").forEach(b => b.classList.remove("active"));
-            const btn = document.getElementById("btn-" + faceta);
-            if(btn) btn.classList.add("active");
-
-            document.getElementById("profesorEmoji").innerText = emoji;
-            document.getElementById("profesorNombre").innerText = nombre;
-            document.getElementById("msgBienvenidaProfe").innerHTML = bienvenida;
-        }
-
-        function toggleAudioClase() {
-            vozClaseActiva = !vozClaseActiva;
-            document.getElementById("btnAudioClase").innerText = vozClaseActiva ? "🔊 Voz Activa" : "🔇 Voz Silenciada";
-        }
-
-        function toggleVoiceAudioSol() {
-            vozSolActiva = !vozSolActiva;
-            document.getElementById("solVoiceToggle").innerText = vozSolActiva ? "🔊" : "🔇";
-        }
-
-        function prepararTextoVoz(texto) {
-            return texto
-                .replace(/https?:\/\/\S+/g, "")
-                .replace(/[*#_~`]/g, "")
-                .replace(/\$\s*(\d+[\d\.]*)\s*(CLP|pesos chilenos|pesos)?/gi, "$1 pesos chilenos")
-                .replace(/\$/g, "")
-                .replace(/\bAURION\b/gi, "Áurion")
-                .replace(/\bMINEDUC\b/gi, "Mineduc")
-                .replace(/\bPNL\b/gi, "Pe Ene Ele");
-        }
-
-        let listaVocesDisponibles = [];
-        function cargarVocesSistema() {
-            if ('speechSynthesis' in window) {
-                listaVocesDisponibles = window.speechSynthesis.getVoices();
-            }
-        }
-        cargarVocesSistema();
-        if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
-            window.speechSynthesis.onvoiceschanged = cargarVocesSistema;
-        }
-
-        function hablarVoz(texto, esIngles=false) {
-            if (!vozClaseActiva || !('speechSynthesis' in window)) return;
-            window.speechSynthesis.cancel();
-            
-            const utter = new SpeechSynthesisUtterance(prepararTextoVoz(texto));
-            
-            if (listaVocesDisponibles.length === 0) {
-                listaVocesDisponibles = window.speechSynthesis.getVoices();
-            }
-
-            if (esIngles) {
-                utter.lang = "en-US";
-                const vozIngles = listaVocesDisponibles.find(v => v.lang.startsWith("en"));
-                if (vozIngles) utter.voice = vozIngles;
-            } else {
-                utter.lang = "es-CL";
-                const vozEspanol = listaVocesDisponibles.find(v => 
-                    (v.lang.startsWith("es") || v.lang.includes("CL") || v.lang.includes("ES")) && 
-                    (v.name.includes("Google") || v.name.includes("Natural") || v.name.includes("Sabina") || v.name.includes("Paulina") || v.name.includes("Alvaro"))
-                ) || listaVocesDisponibles.find(v => v.lang.startsWith("es"));
-                
-                if (vozEspanol) utter.voice = vozEspanol;
-            }
-            
-            utter.rate = 0.95;
-            utter.pitch = 1.0;
-            window.speechSynthesis.speak(utter);
-        }
-
-        function hablarVozSol(texto) {
-            if (!vozSolActiva || !('speechSynthesis' in window)) return;
-            window.speechSynthesis.cancel();
-            
-            const utter = new SpeechSynthesisUtterance(prepararTextoVoz(texto));
-            
-            if (listaVocesDisponibles.length === 0) {
-                listaVocesDisponibles = window.speechSynthesis.getVoices();
-            }
-
-            const vozEspanol = listaVocesDisponibles.find(v => 
-                (v.lang.startsWith("es") || v.lang.includes("CL") || v.lang.includes("ES")) && 
-                (v.name.includes("Google") || v.name.includes("Natural") || v.name.includes("Sabina") || v.name.includes("Paulina"))
-            ) || listaVocesDisponibles.find(v => v.lang.startsWith("es"));
-            
-            if (vozEspanol) utter.voice = vozEspanol;
-            utter.lang = "es-CL";
-            utter.rate = 0.95;
-            utter.pitch = 1.0;
-            window.speechSynthesis.speak(utter);
-        }
-
-        // ==============================================================
-        // MICRÓFONO MANOS LIBRES CON AUTO-ENVÍO AL DETECTAR TU VOZ
-        // ==============================================================
-        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SpeechRec) {
-            recognitionClase = new SpeechRec();
-            recognitionClase.continuous = false;
-            recognitionClase.interimResults = false;
-
-            recognitionClase.onstart = function() {
-                grabacionClase = true;
-                const btn = document.getElementById("micBtnClase");
-                if (btn) {
-                    btn.classList.add("recording");
-                    btn.innerHTML = "<span>🔴 Habla a tu celular...</span>";
-                }
-            };
-
-            recognitionClase.onresult = function(event) {
-                if (event.results && event.results[0]) {
-                    const textoTranscrito = event.results[0][0].transcript;
-                    document.getElementById("inputClase").value = textoTranscrito;
-                    
-                    // Al detectar que terminaste de hablar, se envía solo de inmediato
-                    detenerMicClase();
-                    enviarMensajeClase();
-                }
-            };
-
-            recognitionClase.onerror = function() { detenerMicClase(); };
-            recognitionClase.onend = function() { detenerMicClase(); };
-
-            recognitionSol = new SpeechRec();
-            recognitionSol.lang = 'es-CL';
-            recognitionSol.continuous = false;
-            recognitionSol.interimResults = false;
-
-            recognitionSol.onstart = function() {
-                grabacionSol = true;
-                const btn = document.getElementById("solMicBtn");
-                if (btn) btn.innerText = "🔴";
-            };
-
-            recognitionSol.onresult = function(e) {
-                if (e.results && e.results[0]) {
-                    document.getElementById("solInput").value = e.results[0][0].transcript;
-                    detenerMicSol();
-                    enviarMensajeSol();
-                }
-            };
-
-            recognitionSol.onerror = function() { detenerMicSol(); };
-            recognitionSol.onend = function() { detenerMicSol(); };
-        }
-
-        function toggleMicClase() {
-            if (!recognitionClase) {
-                alert("Para usar el micrófono, abre la página desde Chrome, Safari o Edge y acepta el permiso.");
-                return;
-            }
-            if (grabacionClase) {
-                recognitionClase.stop();
-            } else {
-                document.getElementById("inputClase").value = "";
-                recognitionClase.lang = (salaActual === "ingles") ? "en-US" : "es-CL";
-                try {
-                    recognitionClase.start();
-                } catch(e) {
-                    detenerMicClase();
-                }
-            }
-        }
-
-        function detenerMicClase() {
-            grabacionClase = false;
-            const btn = document.getElementById("micBtnClase");
-            if (btn) {
-                btn.classList.remove("recording");
-                btn.innerHTML = "<span>🎙️ Hablar</span>";
-            }
-        }
-
-        function toggleDictadoSol() {
-            if (!recognitionSol) return;
-            if (grabacionSol) {
-                recognitionSol.stop();
-            } else {
-                document.getElementById("solInput").value = "";
-                recognitionSol.start();
-            }
-        }
-
-        function detenerMicSol() {
-            grabacionSol = false;
-            const btn = document.getElementById("solMicBtn");
-            if (btn) btn.innerText = "🎙️";
-        }
-
-        function handleKeyClase(e) { if (e.key === "Enter") enviarMensajeClase(); }
-
-        async function enviarMensajeClase() {
-            const input = document.getElementById("inputClase");
-            const mensaje = input.value.trim();
-            if (!mensaje) return;
-
-            const chat = document.getElementById("chatClaseArea");
-            const userMsg = document.createElement("div");
-            userMsg.className = "msg-alumno";
-            userMsg.innerText = mensaje;
-            chat.appendChild(userMsg);
-            input.value = "";
-            chat.scrollTop = chat.scrollHeight;
-
-            const loading = document.createElement("div");
-            loading.className = "msg-profe";
-            loading.id = "clase-loading";
-            loading.innerText = "Analizando tu consulta escolar...";
-            chat.appendChild(loading);
-            chat.scrollTop = chat.scrollHeight;
-
-            try {
-                let mensajeFinalParaEnviar = mensaje;
-                if (salaActual === "profesor") {
-                    mensajeFinalParaEnviar = `[INSTRUCCIÓN ESTRICTA PARA ASTOR: Responde de forma directa, clara, estrictamente académica y secular. Ve directo al contenido que necesita aprender sin rodeos, sin ejercicios de respiración ni lenguaje místico]. Pregunta: ${mensaje}`;
-                }
-
-                const response = await fetch(LEO_ENDPOINT, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        mensaje: mensajeFinalParaEnviar,
-                        faceta: salaActual,
-                        pais: paisActual,
-                        alumno: "Estudiante"
-                    })
-                });
-
-                const data = await response.json();
-                const respuesta = data.respuesta || "Excelente consulta. Vamos a revisarlo paso a paso.";
-                const loader = document.getElementById("clase-loading");
-                if (loader) loader.remove();
-
-                const profeMsg = document.createElement("div");
-                profeMsg.className = "msg-profe";
-                profeMsg.innerHTML = respuesta.replace(/\n/g, "<br>");
-                chat.appendChild(profeMsg);
-                chat.scrollTop = chat.scrollHeight;
-
-                hablarVoz(respuesta, salaActual === "ingles");
-
-            } catch (err) {
-                const loader = document.getElementById("clase-loading");
-                if (loader) loader.remove();
-            }
-        }
-
-        function toggleSolChat() {
-            const win = document.getElementById("sol-chat-window");
-            win.style.display = (win.style.display === "flex") ? "none" : "flex";
-        }
-
-        async function enviarMensajeSol() {
-            const input = document.getElementById("solInput");
-            const mensaje = input.value.trim();
-            if (!mensaje) return;
-
-            const chat = document.getElementById("chatSolMessages");
-            const userMsg = document.createElement("div");
-            userMsg.style.cssText = "background:linear-gradient(135deg,#D4AF37,#AA7C11); color:#000; padding:10px 14px; border-radius:10px; align-self:flex-end; max-width:85%; font-size:0.9rem; font-weight:600;";
-            userMsg.innerText = mensaje;
-            chat.appendChild(userMsg);
-            input.value = "";
-            chat.scrollTop = chat.scrollHeight;
-
-            try {
-                const res = await fetch(SOL_ENDPOINT, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ mensaje: mensaje, origen: "Recepción Escolar", clave: "unigen" })
-                });
-                const d = await res.json();
-                const respuesta = d.respuesta || "Con gusto te oriento sobre el ingreso y las becas escolares.";
-
-                const solMsg = document.createElement("div");
-                solMsg.style.cssText = "background:#1B2636; border:1px solid rgba(212,175,55,0.3); color:#E2E8F0; padding:12px 14px; border-radius:10px; font-size:0.9rem; line-height:1.45;";
-                solMsg.innerHTML = respuesta.replace(/\n/g, "<br>");
-                chat.appendChild(solMsg);
-                chat.scrollTop = chat.scrollHeight;
-
-                hablarVozSol(respuesta);
-            } catch(e) {}
-        }
-
-        function abrirPlantillasCaligrafia() {
-            const w = window.open('', '_blank');
-            w.document.write(`
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <title>Stencils de Caligrafía Cursiva - AURION Escolar</title>
-                    <style>
-                        body { font-family: Arial, sans-serif; padding: 20px; text-align: center; background: #fff; }
-                        .btn-print { background: #D4AF37; border: none; padding: 12px 26px; font-weight: bold; border-radius: 25px; cursor: pointer; margin-bottom: 20px; font-size: 15px; color: #000; }
-                        .stencil-img { max-width: 100%; height: auto; border: 1px solid #ccc; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 30px; display: block; margin-left: auto; margin-right: auto; }
-                        @media print { .btn-print { display: none; } body { padding: 0; } .stencil-img { border: none; box-shadow: none; } }
-                    </style>
-                </head>
-                <body>
-                    <button class="btn-print" onclick="window.print()">🖨️ Imprimir Stencils de Caligrafía (2 Modelos)</button>
-                    <h3 style="color:#997A15; margin-bottom:10px;">✍️ AURION Escolaridad • Modelo 1: Abecedario Cursiva Minúscula</h3>
-                    <img class="stencil-img" src="https://raw.githubusercontent.com/terapiasol-ai/Aurion/main/STENCIL_ABECEDARIO_CURSIVAS_MINUSCULA_SD_1000x.jpg" alt="Stencil Cursiva 1">
-                    
-                    <h3 style="color:#997A15; margin-bottom:10px;">✍️ AURION Escolaridad • Modelo 2: Pauta de Trazo Neuro-Motor</h3>
-                    <img class="stencil-img" src="https://raw.githubusercontent.com/terapiasol-ai/Aurion/main/71ssROVpZkL.jpg" alt="Stencil Cursiva 2">
-                </body>
-                </html>
-            `);
-            w.document.close();
-        }
-
-        function abrirBilletesConGuia() {
-            const w = window.open('', '_blank');
-            w.document.write(`
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <title>Billetes de Práctica - AURION Metrópoli XXI</title>
-                    <style>
-                        body { font-family: Arial, sans-serif; padding: 20px; text-align: center; background: #fff; color: #222; }
-                        .btn-print { background: #25D366; color: #fff; border: none; padding: 12px 26px; font-weight: bold; border-radius: 25px; cursor: pointer; margin-bottom: 20px; font-size: 15px; }
-                        .guia-box { background: #f0fdf4; border: 2px dashed #15803d; border-radius: 12px; padding: 15px; max-width: 750px; margin: 0 auto 25px; text-align: left; font-size: 13px; line-height: 1.5; }
-                        .guia-box h4 { color: #15803d; margin-bottom: 6px; font-size: 15px; }
-                        .img-billetes { max-width: 100%; height: auto; border: 1px solid #ccc; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: block; margin: 0 auto; }
-                        @media print { .btn-print, .guia-box { display: none; } body { padding: 0; } .img-billetes { border: none; box-shadow: none; } }
-                    </style>
-                </head>
-                <body>
-                    <button class="btn-print" onclick="window.print()">🖨️ Imprimir Billetes de Práctica</button>
-                    
-                    <div class="guia-box">
-                        <h4>📋 GUÍA OFICIAL PARA IMPRIMIR BILLETES POR AMBOS LADOS:</h4>
-                        <p>1. Presiona el botón verde <strong>«Imprimir Billetes»</strong> arriba.<br>
-                        2. Imprime la primera cara (Anverso).<br>
-                        3. Vuelve a colocar la misma hoja en la bandeja de la impresora (dada vuelta).<br>
-                        4. Imprime la segunda cara (Reverso) para que coincidan ambos lados.<br>
-                        5. ¡Recorta los billetes por la línea punteada y listos para entrenar la prosperidad!</p>
-                    </div>
-
-                    <h3 style="color:#15803d; margin-bottom:12px;">💵 AURION Metrópoli XXI • Billetes de Todas las Denominaciones</h3>
-                    <img class="img-billetes" src="https://raw.githubusercontent.com/terapiasol-ai/Aurion/main/La%20secci%C3%B3n%20biling%C3%BCe.jpeg" alt="Billetes de Práctica">
-                </body>
-                </html>
-            `);
-            w.document.close();
-        }
-    </script>
-</body>
-                            </html>
